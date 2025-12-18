@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raven</title>
+    
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='grad' x1='0%25' y1='0%25' x2='100%25' y2='0%25'%3E%3Cstop offset='0%25' style='stop-color:%235315C0;stop-opacity:1' /%3E%3Cstop offset='100%25' style='stop-color:%237A35E0;stop-opacity:1' /%3E%3C/linearGradient%3E%3Crect width='100' height='100' fill='%230A0A0A'/%3E%3Ctext x='50' y='70' font-family='sans-serif' font-size='60' fill='url(%23grad)' text-anchor='middle' font-weight='bold'%3ER%3C/text%3E%3C/svg%3E">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'techno': ['Orbitron', 'sans-serif'],
+                        'ui': ['Rajdhani', 'sans-serif'],
+                    },
+                    colors: {
+                        raven: {
+                            darkest: '#0A0A0A',
+                            dark: '#1A1A1A',
+                            base: '#262626',
+                            primary: '#5315C0',
+                            secondary: '#7A35E0',
+                            shadow: '#380A90',
+                        }
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        glow: {
+                            'from': { boxShadow: '0 0 10px #7A35E0, 0 0 20px #7A35E0' }, 
+                            'to': { boxShadow: '0 0 20px #5315C0, 0 0 30px #5315C0' },   
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background: radial-gradient(circle at top, #1A1A1A, #0A0A0A);
+            background-attachment: fixed;
+            min-height: 100vh;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .glass-card:hover {
+            transform: scale(1.02) translateY(-5px);
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(122, 53, 224, 0.5);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 20px rgba(122, 53, 224, 0.3);
+        }
+
+        .nav-glass {
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .search-input:focus {
+            box-shadow: 0 0 15px rgba(83, 21, 192, 0.3);
+            border-color: #5315C0;
+        }
+        
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0A0A0A; }
+        ::-webkit-scrollbar-thumb { background: #1A1A1A; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #7A35E0; }
+        
+        .search-results-box {
+            background: #262626;
+            border: 2px solid #5315C0;
+            border-radius: 1rem;
+            box-shadow: 0 0 30px rgba(83, 21, 192, 0.4);
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .search-result-item {
+            padding: 10px 15px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .search-result-item:hover {
+            background-color: #1A1A1A;
+            color: #5315C0;
+        }
+        
+        .card-nav {
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(10, 10, 10, 0.5);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5), 0 0 10px rgba(83, 21, 192, 0.2);
+        }
+    </style>
+</head>
+<body class="font-ui text-white overflow-x-hidden">
+
+    <div class="fixed top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
+        <div class="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-raven-secondary rounded-full mix-blend-multiply filter blur-[128px] opacity-40 animate-pulse"></div>
+        <div class="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-raven-primary rounded-full mix-blend-multiply filter blur-[128px] opacity-40 animate-pulse" style="animation-delay: 1s;"></div>
+    </div>
+
+    <nav class="sticky top-0 w-full z-50 nav-glass px-4 md:px-8 py-4">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+            <a href="#" class="font-techno font-black text-3xl tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-raven-primary to-raven-secondary cursor-pointer drop-shadow-[0_0_8px_rgba(83,21,192,0.8)] flex-shrink-0">
+                RAVEN
+            </a>
+
+            <div class="hidden md:flex items-center space-x-4">
+                <div class="card-nav rounded-full p-1 flex items-center font-techno text-sm tracking-wider">
+                    <a href="#games-section" class="flex items-center gap-2 px-4 py-2 rounded-full transition-colors font-bold text-white/80 hover:text-raven-secondary">
+                        <i data-lucide="layout-grid" class="w-4 h-4"></i> GAMES
+                    </a>
+                    <a href="#" class="flex items-center gap-2 px-4 py-2 rounded-full transition-colors font-bold text-white/80 hover:text-raven-secondary">
+                        <i data-lucide="trophy" class="w-4 h-4"></i> REWARDS
+                    </a>
+                    <a href="#" class="flex items-center gap-2 px-4 py-2 rounded-full transition-colors font-bold text-white/80 hover:text-raven-secondary">
+                        <i data-lucide="info" class="w-4 h-4"></i> ABOUT
+                    </a>
+                </div>
+                
+                <button onclick="toggleModal('auth-modal')" class="bg-gradient-to-r from-raven-primary to-raven-secondary hover:from-raven-secondary hover:to-raven-primary px-4 py-2 rounded-full text-raven-darkest transition-all shadow-xl shadow-raven-primary/30 cursor-pointer font-techno font-bold uppercase tracking-wider text-sm transform hover:scale-105">
+                    JOIN US
+                </button>
+            </div>
+            <button onclick="toggleMobileMenu()" class="text-white/90 hover:text-raven-primary transition-colors md:hidden p-2 rounded-lg border border-white/10 hover:border-raven-primary flex-shrink-0">
+                <i data-lucide="menu" class="w-7 h-7"></i>
+            </button>
+        </div>
+    </nav>
+    
+    <div id="mobile-menu" class="fixed inset-0 z-40 hidden md:hidden">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm transition-opacity" onclick="toggleMobileMenu()"></div>
+        <div id="mobile-menu-content" class="absolute right-0 top-0 h-full w-64 bg-raven-darkest/95 border-l border-raven-primary/50 shadow-2xl p-6 transform translate-x-full transition-transform duration-300">
+            <div class="flex justify-end mb-8">
+                <button onclick="toggleMobileMenu()" class="text-white hover:text-raven-primary transition-colors p-1">
+                    <i data-lucide="x" class="w-8 h-8"></i>
+                </button>
+            </div>
+            <nav class="flex flex-col space-y-4 font-techno text-xl uppercase tracking-wider">
+                <a href="#games-section" onclick="toggleMobileMenu()" class="flex items-center gap-3 text-white hover:text-raven-primary transition-colors border-l-4 border-transparent hover:border-raven-primary pl-2 py-1">
+                    <i data-lucide="layout-grid" class="w-6 h-6 text-raven-secondary"></i> GAMES
+                </a>
+                <a href="#" onclick="toggleMobileMenu()" class="flex items-center gap-3 text-white/70 hover:text-raven-primary transition-colors border-l-4 border-transparent hover:border-raven-primary pl-2 py-1">
+                    <i data-lucide="trophy" class="w-6 h-6 text-raven-secondary"></i> REWARDS
+                </a>
+                <a href="#" onclick="toggleMobileMenu()" class="flex items-center gap-3 text-white/70 hover:text-raven-primary transition-colors border-l-4 border-transparent hover:border-raven-primary pl-2 py-1">
+                    <i data-lucide="info" class="w-6 h-6 text-raven-secondary"></i> ABOUT
+                </a>
+            </nav>
+        </div>
+    </div>
+
+    <div class="relative w-full h-[35vh] group overflow-hidden border-b border-white/10 shadow-2xl mb-4">
+        <div class="absolute inset-0 bg-gradient-to-t from-raven-darkest/90 via-transparent to-transparent z-10"></div>
+        <img src="https://i.ibb.co/hFL38775/download-3.jpg" alt="Raven Background" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-[3s]">
+        
+        <div class="absolute inset-0 z-20 flex flex-col items-center justify-center text-center px-4 pt-10">
+            <h1 class="font-techno font-black text-4xl md:text-6xl tracking-widest mb-4 text-transparent bg-clip-text bg-gradient-to-r from-raven-primary to-raven-secondary drop-shadow-[0_0_15px_rgba(83,21,192,0.7)]">
+                RAVEN
+            </h1>
+            
+            <div class="relative w-full max-w-lg mb-6">
+                <input type="text" id="hero-search-input" placeholder="Search games..." class="search-input w-full bg-raven-base/90 border border-raven-primary/60 rounded-full py-2.5 pl-14 pr-6 text-white text-lg focus:outline-none transition-all placeholder-white/50 font-ui font-medium shadow-xl shadow-black/50" autocomplete="off">
+                <i data-lucide="search" class="absolute left-5 top-1/2 transform -translate-y-1/2 w-5 h-5 text-raven-primary"></i>
+                <div id="search-results-box" class="absolute top-full w-full mt-3 p-2 hidden search-results-box z-30"></div>
+            </div>
+
+            <div class="inline-block">
+                <button onclick="triggerDownload()" class="bg-gradient-to-r from-raven-primary to-raven-secondary hover:from-raven-secondary hover:to-raven-shadow text-raven-darkest font-techno font-bold py-2 px-8 rounded-lg text-md shadow-2xl transition-all transform hover:scale-105 shadow-raven-primary/50 flex items-center gap-3">
+                    PLAY NOW <i data-lucide="gamepad-2" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="games-section" class="max-w-4xl mx-auto px-4 py-4 mt-4">
+        <div id="games-list" class="flex flex-col gap-4 min-h-[400px] transition-opacity duration-300"></div>
+        <div id="no-results" class="hidden text-center py-12 text-white/40 font-techno text-xl">NO GAMES MATCH YOUR SEARCH CRITERIA</div>
+        <div id="pagination-controls" class="flex justify-center items-center gap-4 mt-8 mb-16">
+            <button onclick="changePage(1)" id="btn-1" class="page-btn w-12 h-12 rounded-xl bg-white/5 border border-white/10 text-white font-techno font-bold text-lg hover:bg-raven-secondary hover:border-raven-secondary transition-all">1</button>
+            <button onclick="changePage(2)" id="btn-2" class="page-btn w-12 h-12 rounded-xl bg-white/5 border border-white/10 text-white font-techno font-bold text-lg hover:bg-raven-secondary hover:border-raven-secondary transition-all">2</button>
+            <button onclick="changePage(3)" id="btn-3" class="page-btn w-12 h-12 rounded-xl bg-white/5 border border-white/10 text-white font-techno font-bold text-lg hover:bg-raven-secondary hover:border-raven-secondary transition-all">3</button>
+        </div>
+    </div>
+    
+    <div class="py-6">
+        <div class="max-w-3xl mx-auto px-4">
+            <div class="glass-card rounded-2xl p-6 text-center border-raven-primary/30">
+                <i data-lucide="bell-ring" class="w-8 h-8 text-raven-primary mx-auto mb-2 animate-glow"></i>
+                <h3 class="text-2xl font-techno font-bold mb-2">GET EXCLUSIVE RAVEN DROPS</h3>
+                <p class="text-white/60 text-md mb-4 max-w-lg mx-auto">Sign up for early access to new games and bonus rewards.</p>
+                <form class="flex flex-col sm:flex-row gap-3 max-w-md mx-auto" onsubmit="event.preventDefault(); showMessageBox('Thank you for subscribing to Raven!');">
+                    <input type="email" placeholder="Enter your email" required class="flex-grow bg-raven-base/70 border border-raven-secondary/40 rounded-lg py-2 px-4 text-white focus:outline-none search-input font-ui">
+                    <button type="submit" class="flex-shrink-0 bg-gradient-to-r from-raven-secondary to-raven-shadow text-white font-techno font-bold py-2 px-6 rounded-lg transition-all shadow-lg shadow-raven-secondary/40">Subscribe</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <footer class="py-12 max-w-4xl mx-auto px-4">
+        <hr class="border-white/10 mb-8">
+        <div class="grid grid-cols-2 gap-12"> 
+            <div>
+                <h3 class="text-2xl font-techno font-bold mb-4 text-raven-primary">CONTACT US</h3>
+                <ul class="space-y-4 text-white/80 text-md font-ui">
+                    <li class="flex items-center gap-3 group">
+                        <i data-lucide="mail" class="w-5 h-5 text-raven-primary group-hover:text-raven-secondary transition-colors"></i>
+                        <a href="mailto:playermazer35@gmail.com" class="hover:text-raven-primary transition-colors">playermazer35@gmail.com</a>
+                    </li>
+                </ul>
+            </div>
+            <div class="md:text-right">
+                <h3 class="text-2xl font-techno font-bold mb-4 text-raven-primary">OUR SOCIALS</h3>
+                <div class="flex gap-4 md:justify-end">
+                    <a href="https://www.tiktok.com/@mazerplay2" target="_blank" class="text-raven-primary hover:text-raven-secondary transition-colors">
+                        <i class="fab fa-tiktok text-3xl"></i>
+                    </a>
+                    <a href="#" class="text-raven-primary hover:text-raven-secondary transition-colors">
+                        <i class="fab fa-youtube text-3xl"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="text-center text-white/30 text-xs py-8 mt-4">© 2025 Raven Inc.</div>
+    </footer>
+    
+    <div id="auth-modal" class="fixed inset-0 z-[100] hidden">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="toggleModal('auth-modal')"></div>
+        <div id="auth-content" class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-md p-4">
+            <div class="glass-card rounded-2xl p-8 border border-raven-primary/50 bg-raven-darkest/90 relative">
+                <button onclick="toggleModal('auth-modal')" class="absolute top-4 right-4 text-white/50 hover:text-white"><i data-lucide="x" class="w-6 h-6"></i></button>
+                <div class="text-center mb-6"><h2 class="font-techno text-2xl font-bold text-white">WELCOME TO <span class="text-raven-primary">RAVEN</span></h2></div>
+                <form class="space-y-4" onsubmit="event.preventDefault(); showMessageBox('Welcome back!'); toggleModal('auth-modal');">
+                    <input type="email" required class="w-full bg-raven-base/50 border border-white/10 rounded-lg py-3 px-4 text-white" placeholder="Email">
+                    <input type="password" required class="w-full bg-raven-base/50 border border-white/10 rounded-lg py-3 px-4 text-white" placeholder="Password">
+                    <button type="submit" class="w-full bg-gradient-to-r from-raven-primary to-raven-secondary text-raven-darkest font-bold py-3 rounded-lg font-techno">ENTER</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="message-box" class="fixed inset-0 z-[200] hidden">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="hideMessageBox()"></div>
+        <div id="message-content" class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-sm p-4">
+            <div class="glass-card rounded-xl p-6 bg-raven-darkest/95 border-raven-primary/30 text-center">
+                <p id="message-text" class="text-white text-lg mb-4 font-ui font-semibold"></p>
+                <button onclick="hideMessageBox()" class="w-full bg-raven-secondary text-white font-bold py-2 rounded-lg">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const gamesDatabase = [
+            // Page 1
+            { id: 1, name: "Grand Theft Auto V Mobile", category: "Open World Action", rating: 4.9, downloads: "185M+", image: "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/271590/header.jpg" },
+            { id: 2, name: "Roblox Modded", category: "Sandbox", rating: 4.8, downloads: "200M+", image: "https://i.ibb.co/RT0X77Zq/Roblox-Logo-2022.jpg" },
+            { id: 3, name: "Minecraft Mobile", category: "Sandbox Survival", rating: 4.9, downloads: "150M+", image: "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1672970/header.jpg" },
+            { id: 4, name: "Fortnite Mobile", category: "Battle Royale", rating: 4.7, downloads: "100M+", image: "https://i.ibb.co/HDYQ6qWL/Fortnite-F-lettermark-logo.png" },
+            { id: 5, name: "Assetto Corsa Mobile", category: "Racing Simulation", rating: 4.6, downloads: "15M+", image: "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/244210/header.jpg" },
+            
+            // Page 2
+            { id: 6, name: "Brawl Stars", category: "MOBA Action", rating: 4.8, downloads: "80M+", image: "https://i.ibb.co/hFvn3y26/ab6761610000e5ebf7b952107c126c561c52171e.jpg" },
+            { id: 7, name: "Genshin Impact Mobile", category: "Open World RPG", rating: 4.9, downloads: "60M+", image: "https://i.ibb.co/8D3rM3hY/images.jpg" },
+            { id: 8, name: "Red Dead Redemption 2 Mobile", category: "Action Adventure", rating: 4.9, downloads: "55M+", image: "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1174180/header.jpg" },
+            { id: 9, name: "The Witcher 3 Mobile", category: "RPG", rating: 4.9, downloads: "50M+", image: "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/292030/header.jpg" },
+            { id: 10, name: "Marvel's Spider-Man Mobile", category: "Action", rating: 4.9, downloads: "33M+", image: "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1817070/header.jpg" },
+            
+            // Page 3
+            { id: 11, name: "EA SPORTS FC™ 24 Mobile", category: "Sports", rating: 4.3, downloads: "11M+", image: "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2195250/header.jpg" },
+            { id: 12, name: "God of War Mobile", category: "Action Adventure", rating: 4.9, downloads: "23M+", image: "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1593500/header.jpg" },
+            { id: 13, name: "Call of Duty: MW III Mobile", category: "FPS", rating: 4.2, downloads: "30M+", image: "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2519060/header.jpg" },
+            { id: 14, name: "Cyberpunk 2077 Mobile", category: "Open World RPG", rating: 4.5, downloads: "25M+", image: "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1091500/header.jpg" },
+            { id: 15, name: "Rainbow Six Siege Mobile", category: "Tactical Shooter", rating: 4.3, downloads: "10M+", image: "https://i.ibb.co/hFL38775/download-3.jpg" },
+        ];
+
+        const itemsPerPage = 5;
+        const container = document.getElementById('games-list');
+        const heroSearchInput = document.getElementById('hero-search-input');
+        const searchResultsBox = document.getElementById('search-results-box');
+        const buttons = document.querySelectorAll('.page-btn');
+        let currentPage = 1;
+
+        function getStars(rating) {
+            let starsHtml = '';
+            for (let i = 1; i <= 5; i++) {
+                if (i <= Math.floor(rating)) starsHtml += `<i data-lucide="star" class="w-4 h-4 fill-current text-yellow-400"></i>`;
+                else starsHtml += `<i data-lucide="star" class="w-4 h-4 text-gray-600"></i>`;
+            }
+            return starsHtml;
+        }
+
+        function renderGames(gameList) {
+            container.style.opacity = '0';
+            setTimeout(() => {
+                container.innerHTML = '';
+                gameList.forEach((game) => {
+                    const card = document.createElement('div');
+                    card.className = 'glass-card rounded-xl p-4 flex items-center gap-4 group cursor-pointer';
+                    card.setAttribute('onclick', `triggerDownload()`);
+                    card.innerHTML = `
+                        <div class="relative w-24 h-16 flex-shrink-0 rounded-lg overflow-hidden border border-white/10">
+                            <img src="${game.image}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/400x250/262626/white?text=RAVEN+GAMES'">
+                        </div>
+                        <div class="flex-grow min-w-0 ml-2">
+                            <h3 class="text-white font-bold text-lg truncate group-hover:text-raven-primary transition-colors">${game.name}</h3>
+                            <p class="text-white/50 text-xs uppercase">${game.category} • <span class="text-green-400">${game.downloads}</span></p>
+                            <div class="flex items-center gap-1">${getStars(game.rating)}</div>
+                        </div>
+                        <button class="bg-raven-secondary text-white py-2 px-6 rounded-lg text-sm transition-all hover:bg-raven-primary"><i data-lucide="download" class="w-4 h-4"></i></button>
+                    `;
+                    container.appendChild(card);
+                });
+                container.style.opacity = '1';
+                lucide.createIcons();
+            }, 300);
+        }
+
+        function changePage(pageNum) {
+            currentPage = pageNum;
+            const start = (pageNum - 1) * itemsPerPage;
+            renderGames(gamesDatabase.slice(start, start + itemsPerPage));
+            buttons.forEach(btn => {
+                btn.classList.toggle('bg-raven-secondary', btn.id === `btn-${pageNum}`);
+                btn.classList.toggle('border-raven-secondary', btn.id === `btn-${pageNum}`);
+            });
+            window.scrollTo({ top: document.getElementById('games-section').offsetTop - 100, behavior: 'smooth' });
+        }
+
+        heroSearchInput.addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            if (term.length > 0) {
+                const filtered = gamesDatabase.filter(g => g.name.toLowerCase().includes(term));
+                searchResultsBox.innerHTML = '';
+                filtered.slice(0, 5).forEach(g => {
+                    const d = document.createElement('div');
+                    d.className = 'search-result-item';
+                    d.innerHTML = g.name;
+                    d.onclick = () => triggerDownload();
+                    searchResultsBox.appendChild(d);
+                });
+                searchResultsBox.classList.remove('hidden');
+            } else {
+                searchResultsBox.classList.add('hidden');
+            }
+        });
+
+        // UPDATED REDIRECTION FUNCTION
+        function triggerDownload() { 
+            window.location.href = "https://applocked.org/cl/i/veo3og"; 
+        }
+
+        function toggleModal(id) { document.getElementById(id).classList.toggle('hidden'); }
+        function showMessageBox(m) { document.getElementById('message-text').textContent = m; document.getElementById('message-box').classList.remove('hidden'); }
+        function hideMessageBox() { document.getElementById('message-box').classList.add('hidden'); }
+        function toggleMobileMenu() { 
+            const menu = document.getElementById('mobile-menu');
+            const content = document.getElementById('mobile-menu-content');
+            if(menu.classList.contains('hidden')) {
+                menu.classList.remove('hidden');
+                setTimeout(() => content.classList.remove('translate-x-full'), 10);
+            } else {
+                content.classList.add('translate-x-full');
+                setTimeout(() => menu.classList.add('hidden'), 300);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => { changePage(1); lucide.createIcons(); });
+    </script>
+</body>
+</html>
